@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1a3e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Radyo Tiyatro">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="ikon/ikon-192.png">
+  <title>Radyo Tiyatro — Hayal et, dinle, yaşa…</title>
+  <meta name="description" content="Seslendirme, ortam sesleri ve efektlerle radyo tiyatrosu dinleme ve yazma uygulaması. İnternetsiz çalışır.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ortak çizimler -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="krom" x1="0" x2="1">
+      <stop offset="0" stop-color="#3a3a3a"/><stop offset=".25" stop-color="#d9d9d9"/><stop offset=".45" stop-color="#ffffff"/>
+      <stop offset=".65" stop-color="#9a9a9a"/><stop offset="1" stop-color="#2b2b2b"/>
+    </linearGradient>
+    <linearGradient id="kromDikey" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f2f2"/><stop offset="1" stop-color="#5a5a5a"/>
+    </linearGradient>
+    <radialGradient id="maskeAltin" cx=".4" cy=".35" r=".8">
+      <stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffcf55"/><stop offset="1" stop-color="#b36f00"/>
+    </radialGradient>
+    <linearGradient id="kulaklik" x1="0" x2="1"><stop offset="0" stop-color="#1b1b1f"/><stop offset=".5" stop-color="#55565c"/><stop offset="1" stop-color="#111"/></linearGradient>
+    <symbol id="mik" viewBox="0 0 120 200">
+      <rect x="54" y="120" width="12" height="70" fill="url(#krom)"/>
+      <path d="M22 70 Q22 128 60 128 Q98 128 98 70" fill="none" stroke="url(#krom)" stroke-width="7"/>
+      <rect x="16" y="66" width="10" height="16" rx="3" fill="url(#krom)"/><rect x="94" y="66" width="10" height="16" rx="3" fill="url(#krom)"/>
+      <rect x="28" y="8" width="64" height="108" rx="32" fill="url(#krom)" stroke="#222" stroke-width="2"/>
+      <g stroke="#1a1a1a" stroke-width="2.6" opacity=".85">
+        <line x1="36" y1="26" x2="84" y2="26"/><line x1="32" y1="34" x2="88" y2="34"/><line x1="31" y1="42" x2="89" y2="42"/>
+        <line x1="30" y1="50" x2="90" y2="50"/><line x1="30" y1="58" x2="90" y2="58"/><line x1="30" y1="66" x2="90" y2="66"/>
+      </g>
+      <rect x="28" y="72" width="64" height="8" fill="#e9e9e9" stroke="#333"/>
+      <g stroke="#1a1a1a" stroke-width="2.6" opacity=".85">
+        <line x1="30" y1="88" x2="90" y2="88"/><line x1="31" y1="96" x2="89" y2="96"/><line x1="33" y1="104" x2="87" y2="104"/>
+      </g>
+      <ellipse cx="46" cy="30" rx="7" ry="16" fill="#fff" opacity=".35"/>
+      <ellipse cx="60" cy="192" rx="34" ry="7" fill="url(#krom)"/>
+    </symbol>
+    <symbol id="maskeler" viewBox="0 0 200 150">
+      <g transform="translate(130 82) rotate(14)">
+        <path d="M0-58C44-58 58-30 54 8 50 46 26 70 0 70S-50 46-54 8C-58-30-44-58 0-58Z" fill="url(#maskeAltin)" stroke="#7a4600" stroke-width="2"/>
+        <path d="M-32-10q12 10 22 0M10-10q12 10 22 0" stroke="#5a3000" stroke-width="5" fill="none" stroke-linecap="round" transform="scale(1 -1) translate(0 18)"/>
+        <path d="M-22 42q22-22 44 0" stroke="#5a3000" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M-34-28q12-8 22 0M12-28q12-8 22 0" stroke="#7a4600" stroke-width="3" fill="none"/>
+      </g>
+      <g transform="translate(72 70) rotate(-12)">
+        <path d="M0-58C44-58 58-30 54 8 50 46 26 70 0 70S-50 46-54 8C-58-30-44-58 0-58Z" fill="url(#maskeAltin)" stroke="#7a4600" stroke-width="2"/>
+        <path d="M-34-6q12-12 24 0M10-6q12-12 24 0" stroke="#5a3000" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M-26 24q26 30 52 0" stroke="#5a3000" stroke-width="7" fill="#7a2a00" stroke-linecap="round"/>
+        <path d="M-36-28q12-10 24-2M12-30q12-8 24 2" stroke="#7a4600" stroke-width="3" fill="none"/>
+        <circle cx="-30" cy="10" r="7" fill="#ff9a3c" opacity=".5"/><circle cx="30" cy="10" r="7" fill="#ff9a3c" opacity=".5"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="uygulama">
+  <header class="ust">
+    <div>
+      <div class="marka"><svg viewBox="0 0 200 150"><use href="#maskeler"/></svg><b>Radyo</b> <span>Tiyatro</span></div>
+      <nav class="sekmeler" id="sekmeler">
+        <button class="sekme etkin" data-sayfa="ana"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>Ana Sayfa</button>
+        <button class="sekme" data-sayfa="oyunlar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="5" height="7" rx="2" fill="#fff"/><rect x="16.5" y="14" width="5" height="7" rx="2" fill="#fff"/></svg>Oyunlar</button>
+        <button class="sekme" data-sayfa="favoriler"><svg viewBox="0 0 24 24" fill="#fff"><path d="m12 2 3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z"/></svg>Favorilerim</button>
+        <button class="sekme" data-sayfa="studyo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>Stüdyo</button>
+        <button class="sekme" data-sayfa="hakkinda"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Hakkında</button>
+        <button class="sekme" data-sayfa="ayarlar"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Ayarlar</button>
+      </nav>
+    </div>
+    <div></div>
+    <div class="slogan-alan">
+      <canvas class="dalga" id="dalgaUst" width="600" height="180"></canvas>
+      <p class="slogan">Hayal et, dinle, yaşa…</p>
+      <svg class="ust-mik" viewBox="0 0 120 200"><use href="#mik"/></svg>
+    </div>
+  </header>
+
+  <main class="izgara">
+    <!-- SOL -->
+    <aside class="sol">
+      <section class="panel kategoriler">
+        <div class="baslik-altin"><svg viewBox="0 0 200 150"><use href="#maskeler"/></svg>Oyun Kategorileri</div>
+        <ul class="kat-liste" id="katListe"></ul>
+      </section>
+      <div class="hosgeldin">
+        <svg viewBox="0 0 100 80"><g transform="translate(6 18)"><rect x="0" y="16" width="84" height="46" rx="4" fill="#161616" stroke="#fff" stroke-width="1.5"/>
+          <g transform="rotate(-16 0 14)"><rect x="0" y="2" width="84" height="13" fill="#161616" stroke="#fff" stroke-width="1.5"/>
+          <path d="M8 2l10 13M28 2l10 13M48 2l10 13M68 2l10 13" stroke="#fff" stroke-width="5"/></g>
+          <path d="M0 24h84" stroke="#fff" stroke-width="5" stroke-dasharray="10 10"/><circle cx="6" cy="16" r="4" fill="#ccc"/></g></svg>
+        <p>Radyo Tiyatro<br>Dünyasına Hoş Geldiniz!</p>
+      </div>
+    </aside>
+
+    <!-- ORTA -->
+    <section class="orta">
+      <div id="sayfaAna" class="sayfa-kap">
+        <div class="sahne" id="sahne">
+          <div class="sahne-gorsel">
+          <svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <radialGradient id="arka" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#7a2a0a"/><stop offset=".5" stop-color="#3a0f05"/><stop offset="1" stop-color="#120303"/></radialGradient>
+              <linearGradient id="kat" x1="0" x2="1"><stop offset="0" stop-color="#4a0005"/><stop offset=".35" stop-color="#c3121b"/><stop offset=".55" stop-color="#ff3a3a"/><stop offset=".75" stop-color="#b10d15"/><stop offset="1" stop-color="#4a0005"/></linearGradient>
+              <pattern id="perde" width="46" height="420" patternUnits="userSpaceOnUse"><rect width="46" height="420" fill="url(#kat)"/></pattern>
+              <linearGradient id="isin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></linearGradient>
+              <radialGradient id="lamba"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
+              <radialGradient id="zemin" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#d07a2a"/><stop offset="1" stop-color="#2a0f04"/></radialGradient>
+              <filter id="parla" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+            </defs>
+            <rect width="1000" height="420" fill="url(#arka)"/>
+            <g class="sahne-isik" id="isiklar">
+              <polygon points="300,22 360,22 470,330 170,330" fill="url(#isin)"/>
+              <polygon points="410,22 450,22 560,330 330,330" fill="url(#isin)" opacity=".7"/>
+              <polygon points="560,22 600,22 700,330 470,330" fill="url(#isin)" opacity=".7"/>
+              <polygon points="650,22 710,22 840,330 560,330" fill="url(#isin)"/>
+              <g filter="url(#parla)"><circle cx="330" cy="26" r="18" fill="url(#lamba)"/><circle cx="430" cy="26" r="16" fill="url(#lamba)"/><circle cx="530" cy="26" r="16" fill="url(#lamba)"/><circle cx="630" cy="26" r="16" fill="url(#lamba)"/><circle cx="700" cy="26" r="18" fill="url(#lamba)"/></g>
+              <g><circle cx="330" cy="26" r="7" fill="#fff"/><circle cx="430" cy="26" r="6" fill="#fff"/><circle cx="530" cy="26" r="6" fill="#fff"/><circle cx="630" cy="26" r="6" fill="#fff"/><circle cx="700" cy="26" r="7" fill="#fff"/></g>
+            </g>
+            <ellipse cx="500" cy="420" rx="520" ry="110" fill="url(#zemin)" opacity=".85"/>
+            <!-- perdeler -->
+            <path d="M0 0H250C238 80 200 160 205 250 210 320 180 380 150 420H0Z" fill="url(#perde)"/>
+            <path d="M1000 0H750C762 80 800 160 795 250 790 320 820 380 850 420H1000Z" fill="url(#perde)"/>
+            <path d="M0 0H1000V26Q975 46 950 26 925 46 900 26 875 46 850 26 825 46 800 26 775 46 750 26 725 46 700 26 675 46 650 26 625 46 600 26 575 46 550 26 525 46 500 26 475 46 450 26 425 46 400 26 375 46 350 26 325 46 300 26 275 46 250 26 225 46 200 26 175 46 150 26 125 46 100 26 75 46 50 26 25 46 0 26Z" fill="#8a0a10"/>
+            <path d="M0 0H1000V10H0Z" fill="#5a0508"/>
+            <!-- mikrofon ve kulaklık -->
+            <g transform="translate(205 70)">
+              <path d="M8 120 Q8 10 110 10 Q212 10 212 120" fill="none" stroke="url(#kulaklik)" stroke-width="16" stroke-linecap="round"/>
+              <use href="#mik" x="50" y="40" width="120" height="300"/>
+              <rect x="-6" y="110" width="40" height="86" rx="18" fill="url(#kulaklik)" stroke="#000"/><rect x="186" y="110" width="40" height="86" rx="18" fill="url(#kulaklik)" stroke="#000"/>
+              <rect x="4" y="120" width="22" height="66" rx="10" fill="#2c2d33"/><rect x="194" y="120" width="22" height="66" rx="10" fill="#2c2d33"/>
+            </g>
+            <use href="#maskeler" x="770" y="150" width="200" height="150"/>
+            <!-- seyirciler -->
+            <g fill="#0a0202">
+              <g id="seyirci">
+                <circle cx="40" cy="388" r="22"/><circle cx="110" cy="380" r="24"/><circle cx="182" cy="390" r="21"/><circle cx="252" cy="382" r="24"/><circle cx="322" cy="392" r="22"/>
+                <circle cx="392" cy="383" r="24"/><circle cx="462" cy="391" r="21"/><circle cx="532" cy="381" r="24"/><circle cx="602" cy="390" r="22"/><circle cx="672" cy="382" r="24"/>
+                <circle cx="742" cy="391" r="21"/><circle cx="812" cy="383" r="24"/><circle cx="882" cy="390" r="22"/><circle cx="952" cy="382" r="24"/>
+              </g>
+              <rect x="0" y="404" width="1000" height="20"/>
+              <g transform="translate(35 22)" opacity=".85"><use href="#seyirci"/></g>
+            </g>
+          </svg>
+          <div class="sahne-baslik">Radyo<br><small>Tiyatro</small></div>
+          <div class="sahne-ad" id="sahneAd"></div>
+          <div class="sesler-cip" id="sesCipleri"></div>
+          <div class="ahenk-serit gizli" id="ahenkSerit"></div>
+          </div>
+          <div class="altyazi" id="altyazi"><div class="kim" id="altKim"></div><div class="ne" id="altNe"></div><div class="bekle" id="altBekle"></div></div>
+        </div>
+      </div>
+      <div id="sayfaDiger" class="panel sayfa gizli"><div class="sayfa-ic" id="sayfaIcerik"></div></div>
+
+      <section class="panel calan">
+        <div class="calan-ust">
+          <div class="kapak" id="calanKapak"></div>
+          <div>
+            <h2><span id="calanAd">Bir oyun seçin</span><button class="kalp" id="kalp" title="Favorilere ekle"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.7 12 21 12 21z"/></svg></button></h2>
+            <div class="tur" id="calanTur"></div>
+            <p class="aciklama" id="calanAciklama"></p>
+          </div>
+          <div class="kontroller">
+            <button class="yuvarlak" id="onceki" title="Önceki oyun"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="oynat" id="oynat" title="Oynat / duraklat"><svg viewBox="0 0 24 24" id="oynatIkon"><path d="M7 4v16l13-8z"/></svg></button>
+            <button class="yuvarlak" id="sonraki" title="Sonraki oyun"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l11-7z"/></svg></button>
+          </div>
+        </div>
+        <div class="ilerleme"><span id="sureSimdi">00:00</span><div class="cubuk" id="cubuk"><div class="dolu" id="cubukDolu"></div><div class="tutamac" id="tutamac"></div></div><span id="sureToplam">00:00</span></div>
+        <div class="durum-satiri"><span class="nokta" id="motorNokta"></span><span id="motorYazi"></span></div>
+      </section>
+
+      <div class="alt-cubuk">
+        <div class="panel ses-kutu karistirici">
+          <div class="kaydir"><span class="ki" id="sesIkon" title="Sesi kapat/aç">🔊</span><label for="anaSes">Genel</label><input type="range" class="altin" id="anaSes" min="0" max="1" step="0.01" value="0.85"><output id="anaSesY">85%</output></div>
+          <div class="kaydir"><span class="ki">🗣️</span><label for="hzKonusma">Konuşma</label><input type="range" class="altin" id="hzKonusma" data-k="konusmaSes" min="0" max="1.5" step="0.05"><output></output></div>
+          <div class="kaydir"><span class="ki">🌧️</span><label for="hzOrtam">Arka plan</label><input type="range" class="altin" id="hzOrtam" data-k="ortamSes" min="0" max="1.5" step="0.05"><output></output></div>
+          <div class="kaydir"><span class="ki">🎵</span><label for="hzMuzik">Müzik</label><input type="range" class="altin" id="hzMuzik" data-k="muzikSes" min="0" max="1.5" step="0.05"><output></output></div>
+          <div class="kaydir"><span class="ki">💥</span><label for="hzEfekt">Efektler</label><input type="range" class="altin" id="hzEfekt" data-k="efektSes" min="0" max="1.5" step="0.05"><output></output></div>
+          <div class="kaydir"><span class="ki">⏩</span><label for="hzHiz" title="Konuşma hızı">Hız</label><input type="range" class="altin" id="hzHiz" min="0.7" max="1.4" step="0.05"><output></output></div>
+        </div>
+        <div class="panel dugmeler">
+          <button class="dugme" id="tekrarla"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg><span>Tekrarla</span></button>
+          <button class="dugme" id="karistir"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3M3 18h3c2 0 3.5-2 4.7-4.3M13.3 10.3C14.5 8 16 6 18 6h3M18 3l3 3-3 3M18 15l3 3-3 3"/></svg><span>Karıştır</span></button>
+          <button class="dugme" id="indir"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Dışa Aktar</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ -->
+    <aside class="sag">
+      <section class="panel liste-panel">
+        <div class="baslik-altin"><svg viewBox="0 0 24 24" fill="#1a1205"><path d="M3 5h3v3H3zM8 5.5h13v2H8zM3 10.5h3v3H3zM8 11h13v2H8zM3 16h3v3H3zM8 16.5h13v2H8z"/></svg>Oynatma Listesi</div>
+        <ul class="liste" id="liste"></ul>
+        <button class="listeye-ekle" id="listeyeEkle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>Listeye Ekle</button>
+      </section>
+      <canvas class="dalga" id="dalgaAlt" width="600" height="160"></canvas>
+    </aside>
+  </main>
+</div>
+
+<div id="pencereKap"></div>
+<div class="tost gizli" id="tost"></div>
+
+<!-- isteğe bağlı gerçek ses kayıtları (sesler/efektler/liste.js) -->
+<script src="sesler/efektler/liste.js"></script>
+<script src="js/sesmotoru.js"></script>
+<script src="js/seslendirme.js"></script>
+<script src="js/oynatici.js"></script>
+<script src="js/hikayeler.js"></script>
+<script src="js/hikayeler2.js"></script>
+<script src="js/kapaklar.js"></script>
+<script src="js/otoses.js"></script>
+<script src="js/disa.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
