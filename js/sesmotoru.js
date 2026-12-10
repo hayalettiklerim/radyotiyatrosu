@@ -816,7 +816,12 @@
         (tanim.olaylar || []).forEach((fn, i) => {
           if (sonraki[i] == null) return;
           let guv = 0;
-          while (sonraki[i] < son && guv++ < 2000) sonraki[i] += Math.max(0.005, fn.call(durum, c, g, sonraki[i], durum));
+          while (sonraki[i] < son && guv++ < 2000) {
+            let dt = Math.max(0.005, fn.call(durum, c, g, sonraki[i], durum));
+            // sık tekrarlanan küçük olaylar (damla, çıtırtı, cırcır) hafif modda seyreltilir
+            if (dt < 0.6 && window.SesMotoru.yogunluk < 1) dt /= window.SesMotoru.yogunluk;
+            sonraki[i] += dt;
+          }
         });
       },
       durdur(t, sure) {
@@ -859,7 +864,7 @@
   }
 
   window.SesMotoru = {
-    EFEKT, ORTAM, efektBul, ortamBul, efektCal, ortamBaslat, sesIsleme, kayitlariYukle,
+    yogunluk: 1, EFEKT, ORTAM, efektBul, ortamBul, efektCal, ortamBaslat, sesIsleme, kayitlariYukle,
     yardim: { gurultu, filtre, kazanc, zincir },
   };
 })();

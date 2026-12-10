@@ -193,7 +193,10 @@
     baglam() {
       if (this.c) return this.c;
       const C = window.AudioContext || window.webkitAudioContext;
-      const c = this.c = new C();
+      // 'playback': daha büyük ses tamponu. Telefonlarda işlemci yoğunken cızırtıyı (ses kesilmesini) önler.
+      let c;
+      try { c = new C({ latencyHint: 'playback' }); } catch (e) { c = new C(); }
+      this.c = c;
       this.ana = c.createGain(); this.ana.gain.value = 0.9;
       const komp = c.createDynamicsCompressor(); komp.threshold.value = -14; komp.ratio.value = 4;
       this.analiz = c.createAnalyser(); this.analiz.fftSize = 256;
@@ -202,7 +205,8 @@
       this.muzikBus = c.createGain(); this.muzikBus.gain.value = this.ayar.muzikSes; this.muzikBus.connect(this.ana);
       this.efektBus = c.createGain(); this.efektBus.gain.value = this.ayar.efektSes; this.efektBus.connect(this.ana);
       this.sesBus = c.createGain(); this.sesBus.gain.value = this.ayar.konusmaSes; this.sesBus.connect(this.ana);
-      this.yankiGiris = SM.sesIsleme(c, this.sesBus, 'salon');
+      // yankı yalnızca gerektiğinde kurulur (telefonda işlemciyi boşuna yormasın)
+      Object.defineProperty(this, 'yankiGiris', { configurable: true, get: () => { const y = SM.sesIsleme(c, this.sesBus, 'salon'); Object.defineProperty(this, 'yankiGiris', { value: y }); return y; } });
       SM.kayitlariYukle(c);
       // ortam seslerinin rastgele olaylarını önceden planla
       setInterval(() => {
@@ -335,7 +339,16 @@
     bekle(sn, oturum) {
       const c = this.c; const hedef = c.currentTime + sn;
       return new Promise((res) => {
-        const kontrol = () => { if (oturum !== this.oturum || c.currentTime >= hedef - 0.02) res(); else setTimeout(kontrol, 40); };
+        let uyari = 0;
+        const kontrol = () => {
+          if (oturum !== this.oturum || c.currentTime >= hedef - 0.02) return res();
+          // telefon sesi kendiliğinden askıya aldıysa (bildirim, ekran kilidi, başka uygulama) saat durur: yeniden başlat
+          if (c.state !== 'running' && this.durum === 'caliyor') {
+            c.resume().catch(() => {});
+            if (++uyari === 25) this.yay('askida');
+          } else uyari = 0;
+          setTimeout(kontrol, 40);
+        };
         kontrol();
       });
     }

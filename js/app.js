@@ -18,7 +18,8 @@
   // ---------- durum ----------
   const oyn = new RT.Oynatici();
   const oniz = new RT.Oynatici(); // stüdyodaki önizlemeler için ayrı oynatıcı
-  const ayar = Object.assign({ motor: 'otomatik', hiz: 1, efektSes: 0.9, ortamSes: 0.6, muzikSes: 0.45, konusmaSes: 1, kisma: 0.35, ana: 0.85, altyazi: true, ahenkOto: true }, oku('ayar', {}));
+  const ayar = Object.assign({ motor: 'otomatik', hiz: 1, efektSes: 0.9, ortamSes: 0.6, muzikSes: 0.45, konusmaSes: 1, kisma: 0.35, ana: 0.85, altyazi: true, ahenkOto: true, hafif: S.MOBIL }, oku('ayar', {}));
+  SM.yogunluk = ayar.hafif ? 0.5 : 1;
   Object.assign(oyn.ayar, ayar); Object.assign(oniz.ayar, ayar);
   let hikayeler = []; // {id, metin, h, kendi}
   let liste = oku('liste', null);
@@ -192,6 +193,12 @@
     if (n && liste.length > 1 && n !== secili) setTimeout(() => sec(n, true), 2500);
   });
   oyn.on('uyari', (m) => tost(m));
+  // telefon sesi askıya aldıysa ilk dokunuşta devam et
+  oyn.on('askida', () => {
+    tost('Ses durakladı. Devam etmek için ekrana dokunun.', 6000);
+    const devam = () => { if (oyn.c) oyn.c.resume(); document.removeEventListener('pointerdown', devam, true); };
+    document.addEventListener('pointerdown', devam, true);
+  });
   let ortamCipleri = [];
   oyn.on('sahne', (s) => {
     const ad = $('sahneAd'); ad.textContent = s.ad ? '🎬 ' + s.ad : ''; ad.classList.toggle('var', !!s.ad);
@@ -549,8 +556,10 @@ ALİ: Yolculuk başlıyor! {tren_duduk}
       <div class="ayar-grup"><h3>Ses düzeyleri</h3>
         ${sesler.map(([k, a]) => `<div class="ayar-satir"><label for="s_${k}">${a}</label><input type="range" class="altin" id="s_${k}" data-k="${k}" min="0" max="${k === 'kisma' ? 1 : 1.5}" step="0.05" value="${ayar[k]}"><span>${Math.round(ayar[k] * 100)}%</span></div>`).join('')}
       </div>
-      <div class="ayar-grup"><h3>Görünüm</h3>
-        <label><input type="checkbox" id="altyaziAc" ${ayar.altyazi ? 'checked' : ''}> Sahnede alt yazıyı göster</label>
+      <div class="ayar-grup"><h3>Görünüm ve performans</h3>
+        <label><input type="checkbox" id="altyaziAc" ${ayar.altyazi ? 'checked' : ''}> Sahnede alt yazıyı göster</label><br>
+        <label><input type="checkbox" id="hafifAc" ${ayar.hafif ? 'checked' : ''}> Hafif mod (telefon ve tablet için önerilir)</label>
+        <p style="margin:6px 0 0;font-size:14px;color:var(--soluk)">Hafif modda yağmur damlası, ateş çıtırtısı gibi sık tekrarlanan küçük sesler seyreltilir ve ekran daha az yenilenir; zayıf cihazlarda cızırtı ve takılma önlenir. Telefonlarda kendiliğinden açıktır.</p>
       </div>
       <div class="ayar-grup"><h3>Önbellek</h3>
         <p id="onbellekBilgi" style="margin:0 0 8px">Hesaplanıyor…</p>
@@ -560,6 +569,7 @@ ALİ: Yolculuk başlıyor! {tren_duduk}
     $('hiz').oninput = (e) => { ayar.hiz = +e.target.value; oyn.ayar.hiz = ayar.hiz; oniz.ayar.hiz = ayar.hiz; $('hizY').textContent = ayar.hiz.toFixed(2); yaz('ayar', ayar); hizYaz(); };
     ic.querySelectorAll('[data-k]').forEach((r) => r.oninput = () => { const k = r.dataset.k; ayar[k] = +r.value; r.nextElementSibling.textContent = Math.round(ayar[k] * 100) + '%'; oyn.sesDuzeyi(k, ayar[k]); oniz.sesDuzeyi(k, ayar[k]); oyn.ayar[k] = ayar[k]; oniz.ayar[k] = ayar[k]; yaz('ayar', ayar); karistiriciGuncelle(); });
     $('altyaziAc').onchange = (e) => { ayar.altyazi = e.target.checked; yaz('ayar', ayar); };
+    $('hafifAc').onchange = (e) => { ayar.hafif = e.target.checked; SM.yogunluk = ayar.hafif ? 0.5 : 1; yaz('ayar', ayar); };
     $('onbellekSil').onclick = async () => { if (!confirm('Hazırlanmış bütün seslendirmeler silinsin mi?')) return; await S.onbellekTemizle(); onbellekBilgi(); tost('Önbellek temizlendi.'); };
     onbellekBilgi(); ahenkKartiGuncelle(); window.kaydiriciDoldur();
   }
@@ -638,7 +648,10 @@ ALİ: Yolculuk başlıyor! {tren_duduk}
   // ---------- dalga çizimi ----------
   const dalgalar = [$('dalgaUst'), $('dalgaAlt')];
   const veri = new Uint8Array(128);
+  let sonCizim = 0;
   function dalgaCiz(zaman) {
+    if (ayar.hafif && zaman - sonCizim < 200) { requestAnimationFrame(dalgaCiz); return; }
+    sonCizim = zaman;
     const caliyor = oyn.durum === 'caliyor' && oyn.analiz;
     if (caliyor) oyn.analiz.getByteFrequencyData(veri);
     dalgalar.forEach((cv, ci) => {

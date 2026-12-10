@@ -41,6 +41,13 @@ tablette yatay kaydırılan oynatma listesi ve kategoriler).
 3. Tarayıcı menüsünden **“Ana ekrana ekle”** deyin. Uygulama artık bir uygulama gibi açılır ve **internetsiz** çalışır
    (uygulama dosyaları da ses modeli de cihazda saklanır).
 
+### Telefonda cızırtı ya da takılma olursa
+
+- **Ayarlar → Hafif mod** açık olsun (telefonda kendiliğinden açılır). Sık tekrarlanan küçük sesler seyreltilir.
+- Uzun bir oyunu ilk kez dinlemeden önce **Stüdyo → Seslendirmeyi hazırla** deyin. Telefon sesleri bir kez üretir ve saklar;
+  dinlerken işlemci yalnızca sesleri çalar, cızırtı ve bekleme olmaz.
+- Ses kendiliğinden durursa (bildirim, ekran kilidi) ekrana bir kez dokunmanız yeterli.
+
 ## Ahenk ses modeli
 
 Ahenk Cep'in ses modeli ve onu çalıştıran motor `ahenk/gomulu/` klasöründedir. Ek bir şey indirmeniz gerekmez.

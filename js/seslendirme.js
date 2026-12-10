@@ -37,7 +37,26 @@
     try { const d = await db(); return await new Promise((res) => { const q = d.transaction('sesler').objectStore('sesler').count(); q.onsuccess = () => res(q.result); q.onerror = () => res(0); }); } catch (e) { return 0; }
   }
 
-  const bellek = new Map(); // bu oturumda üretilenler
+  // Bellekte yalnızca son birkaç replik tutulur (telefonlarda uzun hikâyeler belleği doldurmasın);
+  // gerisi IndexedDB'de 16 bit olarak saklanır (CD kalitesi, yarı yer).
+  const bellek = new Map();
+  const BELLEK_SINIR = 10;
+  function bellegeKoy(k, p) {
+    bellek.delete(k); bellek.set(k, p);
+    while (bellek.size > BELLEK_SINIR) bellek.delete(bellek.keys().next().value);
+  }
+  function sikistir(s) {
+    const n = s.veri.length; const i16 = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, s.veri[i])); i16[i] = v < 0 ? v * 32768 : v * 32767; }
+    return { i16, sr: s.sr };
+  }
+  function ac(k) {
+    if (!k) return null;
+    if (k.veri) return k; // eski biçim
+    const n = k.i16.length; const f = new Float32Array(n);
+    for (let i = 0; i < n; i++) f[i] = k.i16[i] / 32768;
+    return { veri: f, sr: k.sr };
+  }
   const anahtar = (metin, hiz) => `cep1|${hiz.toFixed(2)}|${metin}`;
 
   // ---------- Ahenk istemcisi ----------
@@ -51,6 +70,8 @@
 
   const calisabilir = () => typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined' && typeof Blob !== 'undefined';
   const dosyadanMi = () => location.protocol === 'file:';
+  const EK = location.protocol === 'file:' ? '' : '?v6';
+  const MOBIL = /iPhone|iPad|iPod|Android|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 
   // Dosyaya çift tıklanarak açıldığında: Ahenk'in gömülü sürümü (ahenk/gomulu/*.js) <script> ile yüklenir
   function betikYukle(yol) {
@@ -77,22 +98,23 @@
     if (veriP) return veriP;
     veriP = (async () => {
       durumYaz('yukleniyor', 'Ses modeli okunuyor', 10);
-      if (!window.AHENK_WASM_B64) await betikYukle('ahenk/gomulu/wasm-veri.js');
+      if (!window.AHENK_WASM_B64) await betikYukle('ahenk/gomulu/wasm-veri.js' + EK);
       durumYaz('yukleniyor', 'Ses modeli okunuyor', 35);
-      if (!window.AHENK_MODEL_VERI) await betikYukle('ahenk/gomulu/model-veri.js');
+      if (!window.AHENK_MODEL_VERI || !window.AHENK_MODEL_VERI.dosyalar) { window.AHENK_MODEL_VERI = null; await betikYukle('ahenk/gomulu/model-veri.js' + EK); }
       durumYaz('yukleniyor', 'Ses modeli açılıyor', 60);
       const veri = window.AHENK_MODEL_VERI;
       const sonuc = { manifest: veri.manifest, buffers: {}, wasm: await gzipAc(window.AHENK_WASM_B64) };
       for (const g of ['text', 'cond', 'step', 'decoder']) sonuc.buffers[g] = await gzipAc(veri.dosyalar[g]);
-      window.AHENK_WASM_B64 = null; veri.dosyalar = null; // büyük metinleri bellekten at
+      window.AHENK_WASM_B64 = null; window.AHENK_MODEL_VERI = null; // büyük metinleri bellekten at
+      document.querySelectorAll('script[src*="ahenk/gomulu/"]').forEach((x) => x.remove());
       durumYaz('yukleniyor', 'Ses modeli hazırlanıyor', 85);
       return sonuc;
     })();
     veriP.catch(() => { veriP = null; });
     return veriP;
   }
-  // işçiye aktarılacak kopya (aktarım veriyi boşaltır; tekrar başlatmada bozulmasın)
-  const kopya = (v) => ({ manifest: v.manifest, wasm: v.wasm.slice(0), buffers: Object.fromEntries(Object.entries(v.buffers).map(([k, b]) => [k, b.slice(0)])) });
+  // işçiye aktarılır (kopyalanmaz; telefonda bellek az). Veri bir kez kullanılır; yeniden başlatmada yeniden açılır.
+  const kopya = (v) => { veriP = null; return v; };
   const aktarilacak = (v) => [v.wasm].concat(Object.values(v.buffers));
 
   async function gomuluBaslat(res, rej) {
@@ -147,7 +169,7 @@
       A.kaynak = 'uygulama klasörü';
       const ua = navigator.userAgent;
       const ios = /iPhone|iPad|iPod/.test(ua); const mobile = ios || /Android|Mobi/i.test(ua);
-      const ac = (maxThreads) => new Promise((res, rej) => {
+      const ac2 = (maxThreads) => new Promise((res, rej) => {
         let w;
         try { w = new Worker(new URL('ahenk/js/worker.js', document.baseURI), { type: 'module' }); } catch (e) { durumYaz('hata', 'Bu tarayıcı Ahenk\'i çalıştıramıyor.'); return rej(e); }
         A.worker = w;
@@ -155,22 +177,26 @@
         const g = kopya(v);
         w.postMessage({ type: 'init', gomulu: g, pyBase: new URL('ahenk/py/', document.baseURI).href, variant: 'f16', ep: 'wasm', device: { ios, mobile, webkit: ios }, maxThreads, front: 'js' }, aktarilacak(g));
       });
-      try { return await ac(0); } catch (e) {
+      try { return await ac2(MOBIL ? 2 : 0); } catch (e) {
         // çok çekirdekli açılış başarısız olduysa tek çekirdekle bir kez daha dene
         if (A.worker) { try { A.worker.terminate(); } catch (x) { /* */ } }
         if (!self.crossOriginIsolated) throw e;
         durumYaz('yukleniyor', 'Tek çekirdekle yeniden deneniyor', 90);
-        return ac(1);
+        v = await gomuluVeri();
+        return ac2(1);
       }
     })();
     A.hazirP.catch(() => {});
     return A.hazirP;
   }
 
+  // Bir replik çok uzun sürerse (yavaş ya da takılan cihaz) sonsuza dek beklenmez: hata verilir, oyun devam eder.
   function ahenkSoyle(metin, hiz) {
     const id = ++A.id;
     return new Promise((res, rej) => {
-      A.bekleyen.set(id, { res, rej });
+      const sinir = (40 + metin.length * 0.4) * 1000;
+      const zaman = setTimeout(() => { A.bekleyen.delete(id); A.yavas = (A.yavas || 0) + 1; rej(new Error('Ahenk bu repliği zamanında hazırlayamadı')); }, sinir);
+      A.bekleyen.set(id, { res: (v) => { clearTimeout(zaman); res(v); }, rej: (e) => { clearTimeout(zaman); rej(e); } });
       A.worker.postMessage({ type: 'say', id, text: metin, style: 'neutral', steps: 16, speed: hiz, seed: 0 });
     });
   }
@@ -179,17 +205,17 @@
   function uret(metin, hiz) {
     hiz = Math.max(0.6, Math.min(1.6, hiz || 1));
     const k = anahtar(metin, hiz);
-    if (bellek.has(k)) return bellek.get(k);
+    if (bellek.has(k)) { const p0 = bellek.get(k); bellegeKoy(k, p0); return p0; }
     const p = (async () => {
-      const kayit = await dbAl(k);
-      if (kayit && kayit.veri) return kayit;
+      const kayit = ac(await dbAl(k));
+      if (kayit) return kayit;
       await ahenkBaslat();
       // istekler sırayla: model tek iş parçasında üretir
       const sonuc = await (A.sira = A.sira.then(() => ahenkSoyle(metin, hiz), () => ahenkSoyle(metin, hiz)));
-      dbKoy(k, sonuc);
+      dbKoy(k, sikistir(sonuc));
       return sonuc;
     })();
-    bellek.set(k, p);
+    bellegeKoy(k, p);
     p.catch(() => bellek.delete(k));
     return p;
   }
@@ -197,9 +223,7 @@
     hiz = Math.max(0.6, Math.min(1.6, hiz || 1));
     const k = anahtar(metin, hiz);
     if (bellek.has(k)) return true;
-    const kayit = await dbAl(k);
-    if (kayit) { bellek.set(k, Promise.resolve(kayit)); return true; }
-    return false;
+    return !!(await dbAl(k));
   }
 
   // ---------- tarayıcı sesi ----------
@@ -228,7 +252,7 @@
   }
 
   window.Seslendirme = {
-    A, ahenkBaslat, uret, hazirMi, calisabilir, yerelModelVar, dosyadanMi,
+    A, MOBIL, ahenkBaslat, uret, hazirMi, calisabilir, yerelModelVar, dosyadanMi,
     dinle(f) { A.dinleyiciler.add(f); return () => A.dinleyiciler.delete(f); },
     tarayiciVar: () => !!window.speechSynthesis && trSesler.length > 0,
     tarayiciSesleri: () => trSesler.slice(),

@@ -4,7 +4,7 @@
  * Ahenk model dosyalarını Ahenk'in kendisi ayrıca tarayıcı önbelleğine yazar.
  * Uygulamayı güncellediğinizde SURUM değerini artırın.
  */
-const SURUM = 'radyo-tiyatro-v5';
+const SURUM = 'radyo-tiyatro-v6';
 const DOSYALAR = [
  "./",
  "index.html",
